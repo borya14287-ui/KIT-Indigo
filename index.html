@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="КИТ ИНДИГО" />
+  <title>КИТ ИНДИГО</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(148, 163, 184, 0.18);
+      --radius: 16px;
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: rgba(15, 23, 42, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+      line-height: 1.45;
+    }
+    .container { max-width: 920px; margin: 0 auto; padding: 16px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 18px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      color: #fff; font-weight: 800; padding: 8px 12px; border-radius: 12px; font-size: 15px;
+    }
+    .kityara-btn {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #fff; border: none; border-radius: 10px; padding: 8px 14px;
+      font-weight: 800; cursor: pointer; letter-spacing: 0.5px;
+    }
+    button, select, input, textarea {
+      font-family: inherit; color: var(--text); background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: 14px;
+    }
+    button { cursor: pointer; font-weight: 600; transition: transform 0.12s ease, opacity 0.15s ease; }
+    button:active { transform: scale(0.98); }
+    button.primary { background: var(--accent); border-color: transparent; color: #fff; }
+    button.success { background: var(--accent-2); border-color: transparent; color: #052e16; }
+    button.danger { background: var(--danger); border-color: transparent; color: #fff; }
+    button.ghost { background: transparent; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--surface-2);
+    }
+    .pill.hot { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .pill.temp { background: rgba(6, 182, 212, 0.18); color: #38bdf8; }
+    .progress-bar { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #6366f1, #22c55e); transition: width 0.25s ease; }
+    .option-btn {
+      width: 100%; text-align: left; background: var(--surface-2);
+      border: 1px solid var(--border); padding: 12px 14px; border-radius: 12px; margin-bottom: 8px;
+    }
+    .option-btn.selected { border-color: var(--accent); background: rgba(99, 102, 241, 0.18); }
+    .option-btn.correct { border-color: var(--accent-2); background: rgba(34, 197, 94, 0.2); }
+    .option-btn.wrong { border-color: var(--danger); background: rgba(239, 68, 68, 0.2); animation: shake 0.25s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .nav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 6px; margin: 12px 0; }
+    .nav-cell { padding: 8px 0; text-align: center; border-radius: 8px; font-size: 12px; }
+    .nav-cell.done { background: rgba(34, 197, 94, 0.25); border-color: var(--accent-2); }
+    .nav-cell.unsure { background: rgba(245, 158, 11, 0.25); border-color: var(--warn); }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      max-width: 640px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 20px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .flashcard {
+      min-height: 200px; display: flex; flex-direction: column; justify-content: center;
+      align-items: center; text-align: center; padding: 24px; border-radius: var(--radius);
+      background: var(--surface-2); border: 1px solid var(--border); cursor: pointer;
+    }
+    .file-hint {
+      margin-top: 6px; padding: 8px 12px; border-radius: 10px;
+      background: rgba(99, 102, 241, 0.12); font-size: 12px; color: var(--text);
+    }
+    footer.bottom-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface);
+      border-top: 1px solid var(--border); padding: 10px 16px;
+      padding-bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 30;
+    }
+    .bottom-inner {
+      max-width: 920px; margin: 0 auto; display: flex; justify-content: space-between; gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">КИТ ИНДИГО</div>
+        <div>
+          <div style="font-weight: 800; font-size: 16px;">КИТ ИНДИГО</div>
+          <div class="muted" id="streakInfo">Серия: 0 в ряд</div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="kityara-btn" onclick="openKityaraHub()">КИТЯРА</button>
+        <button class="ghost" onclick="openSubmitModal()">📩 Предложить тест</button>
+        <button class="ghost" onclick="toggleTheme()">🌓 Тема</button>
+      </div>
+    </header>
+
+    <main id="app"></main>
+  </div>
+
+  <footer class="bottom-bar">
+    <div class="bottom-inner">
+      <button class="ghost" onclick="goHome()">🏠 Каталог</button>
+      <button class="kityara-btn" onclick="openKityaraHub()">КИТЯРА</button>
+      <button class="ghost" onclick="openAuthorAuth()">🔐 Панель автора</button>
+    </div>
+  </footer>
+
+  <!-- Модальное окно -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    const DEFAULT_STATE = {
+      pin: "1234",
+      tgUsername: "",
+      tests: [
+        {
+          id: "demo-1",
+          title: "Основы компьютерного тестирования",
+          pinned: true,
+          pinLabel: "🔥 Скоро зачёт",
+          expiresAt: null,
+          questions: [
+            {
+              type: "single",
+              q: "Какой символ в разметке Indigo обозначает единственный правильный ответ?",
+              options: ["Звёздочка (*)", "Решётка (#)", "Квадратные скобки ([...])"],
+              correct: [0],
+              fav: false,
+              image: ""
+            },
+            {
+              type: "multi",
+              q: "Какие символы используются для множественного выбора и ручного ввода?",
+              options: ["Решётка (#) — несколько ответов", "Квадратные скобки ([...]) — ввод текста", "Знак % — случайный выбор"],
+              correct: [0, 1],
+              fav: true,
+              image: ""
+            },
+            {
+              type: "text",
+              q: "Напишите название нашего тренажёра заглавными буквами:",
+              answers: ["КИТ ИНДИГО", "кит индиго"],
+              fav: false,
+              image: ""
+            }
+          ]
+        }
+      ],
+      submissions: [],
+      stats: {} // { "testId:qIdx": { right: 0, wrong: 0 } }
+    };
+
+    let state = loadState();
+    let view = { page: "home", testId: null, mode: null, idx: 0, score: 0, streak: 0, answers: {}, unsure: {}, timer: null, secLeft: 60, duel: null, sessionList: [] };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem("kit_indigo_state_v1");
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem("kit_indigo_state_v1", JSON.stringify(state));
+    }
+
+    function isExpired(test) {
+      return Boolean(test.expiresAt && Date.now() > Number(test.expiresAt));
+    }
+
+    function visibleTests(includeExpired = false) {
+      return state.tests
+        .filter(t => includeExpired || !isExpired(t))
+        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+    }
+
+    function vibrate(pattern) {
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("light");
+    }
+
+    function openModal(html) {
+      document.getElementById("modalContent").innerHTML = html;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    function goHome() {
+      clearInterval(view.timer);
+      view.page = "home";
+      view.duel = null;
+      render();
+    }
+
+    function getReadiness(test) {
+      if (!test.questions.length) return 0;
+      let mastered = 0;
+      test.questions.forEach((_, i) => {
+        const s = state.stats[`${test.id}:${i}`] || { right: 0, wrong: 0 };
+        if (s.right > s.wrong && s.right >= 1) mastered++;
+      });
+      return Math.round((mastered / test.questions.length) * 100);
+    }
+
+    function parseIndigoOrSmartText(rawText) {
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const questions = [];
+      let current = null;
+
+      for (const line of lines) {
+        const isQ = /^(\d+[\).\]]|Вопрос\s*\d*[:.)]?)\s*/i.test(line);
+        if (isQ) {
+          if (current) questions.push(current);
+          current = {
+            type: "single",
+            q: line.replace(/^(\d+[\).\]]|Вопрос\s*\d*[:.)]?)\s*/i, "").trim(),
+            options: [],
+            correct: [],
+            answers: [],
+            fav: false,
+            image: ""
+          };
+          continue;
+        }
+        if (!current) continue;
+
+        const openMatch = line.match(/^\[(.+)\]$/);
+        if (openMatch) {
+          current.type = "text";
+          current.answers = openMatch[1].split("|").map(s => s.trim()).filter(Boolean);
+          continue;
+        }
+
+        if (line.startsWith("*")) {
+          current.type = "single";
+          const txt = line.slice(1).trim();
+          current.correct.push(current.options.length);
+          current.options.push(txt);
+        } else if (line.startsWith("#")) {
+          current.type = "multi";
+          const txt = line.slice(1).trim();
+          current.correct.push(current.options.length);
+          current.options.push(txt);
+        } else {
+          const cleanOpt = line.replace(/^[-•+]\s*/, "").trim();
+          if (cleanOpt) current.options.push(cleanOpt);
+        }
+      }
+      if (current) questions.push(current);
+
+      return questions.map(item => {
+        if (item.type !== "text" && item.options.length === 0) {
+          item.type = "text";
+          item.answers = ["ответ"];
+        }
+        if (item.type !== "text" && item.correct.length === 0 && item.options.length > 0) {
+          item.correct = [0];
+        }
+        return item;
+      });
+    }
+
+    async function extractTextFromFile(file) {
+      const name = (file.name || "").toLowerCase();
+      if (name.endsWith(".txt")) {
+        return await file.text();
+      }
+      if (name.endsWith(".docx")) {
+        if (!window.JSZip) throw new Error("Не загружен модуль чтения .docx");
+        const zip = await JSZip.loadAsync(await file.arrayBuffer());
+        const xmlFile = zip.file("word/document.xml");
+        if (!xmlFile) throw new Error("В .docx не найден word/document.xml");
+        const xmlStr = await xmlFile.async("string");
+        const doc = new DOMParser().parseFromString(xmlStr, "text/xml");
+        const paras = Array.from(doc.getElementsByTagName("w:p"));
+        return paras.map(p => {
+          const texts = Array.from(p.getElementsByTagName("w:t")).map(t => t.textContent || "");
+          return texts.join("");
+        }).filter(Boolean).join("\n");
+      }
+      if (name.endsWith(".pdf")) {
+        if (!window.pdfjsLib) throw new Error("Не загружен модуль чтения .pdf");
+        const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+        let out = "";
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          out += content.items.map(it => it.str).join(" ") + "\n";
+        }
+        if (!out.trim()) {
+          throw new Error("В PDF нет текстового слоя (возможно, это скан или фото).");
+        }
+        return out;
+      }
+      return await file.text();
+    }
+
+    function encodePayload(obj) {
+      const jsonStr = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let bin = "";
+      bytes.forEach(b => (bin += String.fromCharCode(b)));
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodePayload(str) {
+      const b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+      const pad = b64.length % 4 ? "=".repeat(4 - (b64.length % 4)) : "";
+      const bin = atob(b64 + pad);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function checkHashLinks() {
+      const h = location.hash || "";
+      if (h.startsWith("#duel=")) {
+        try {
+          const duelData = decodePayload(h.slice(6));
+          view.duel = duelData;
+          view.page = "duel_intro";
+        } catch (e) {
+          console.error(e);
+        }
+      } else if (h.startsWith("#sub=")) {
+        try {
+          const sub = decodePayload(h.slice(5));
+          if (!state.submissions.some(s => s.id === sub.id)) {
+            state.submissions.unshift(sub);
+            saveState();
+          }
+          openAuthorModal("submissions");
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    }
+
+    function render() {
+      document.getElementById("streakInfo").textContent = `Серия: ${view.streak} в ряд`;
+      const app = document.getElementById("app");
+      if (view.page === "home") renderHome(app);
+      else if (view.page === "test_setup") renderTestSetup(app);
+      else if (view.page === "runner") renderRunner(app);
+      else if (view.page === "result") renderResult(app);
+      else if (view.page === "duel_intro") renderDuelIntro(app);
+    }
+
+    function renderHome(app) {
+      const tests = visibleTests(false);
+      app.innerHTML = `
+        <div class="card" style="margin-bottom: 16px;">
+          <div class="row" style="justify-content: space-between;">
+            <div>
+              <h2 style="margin: 0 0 4px;">Каталог тестов — КИТ ИНДИГО</h2>
+              <div class="muted">Выбери предмет для подготовки к зачёту или экзамену</div>
+            </div>
+            <button class="kityara-btn" onclick="openKityaraHub()">КИТЯРА — БЫСТРЫЙ ПЕРЕХОД</button>
+          </div>
+        </div>
+        <div class="grid">
+          ${tests.length ? tests.map(t => {
+            const pct = getReadiness(t);
+            return `
+              <div class="card">
+                <div class="row">
+                  ${t.pinned ? `<span class="pill hot">${t.pinLabel || "🔥 Скоро зачёт"}</span>` : ""}
+                  ${t.expiresAt ? `<span class="pill temp">⏳ До ${new Date(Number(t.expiresAt)).toLocaleDateString("ru-RU")}</span>` : ""}
+                </div>
+                <div style="font-weight: 800; font-size: 17px;">${t.title}</div>
+                <div class="muted">Вопросов: ${t.questions.length} • Готовность: ${pct}%</div>
+                <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+                <button class="primary" onclick="openTestSetup('${t.id}')">Открыть тест</button>
+              </div>
+            `;
+          }).join("") : `<div class="card"><div class="muted">Пока нет активных тестов. Зайди в «Панель автора» или «Предложить тест».</div></div>`}
+        </div>
+      `;
+    }
+
+    function openTestSetup(testId) {
+      view.testId = testId;
+      view.page = "test_setup";
+      render();
+    }
+
+    function renderTestSetup(app) {
+      const test = state.tests.find(t => t.id === view.testId);
+      if (!test) return goHome();
+      const total = test.questions.length;
+      const favCount = test.questions.filter(q => q.fav).length;
+
+      app.innerHTML = `
+        <div class="card">
+          <button class="ghost" onclick="goHome()" style="align-self:flex-start;">← Назад к предметам</button>
+          <h2 style="margin: 4px 0;">${test.title}</h2>
+          <div class="muted">Всего вопросов: ${total} • В избранном: ${favCount}</div>
+
+          <div class="row" style="margin-top: 8px;">
+            <label class="muted">От: <input id="rangeFrom" type="number" min="1" max="${total}" value="1" style="width:76px;"></label>
+            <label class="muted">До: <input id="rangeTo" type="number" min="1" max="${total}" value="${total}" style="width:76px;"></label>
+            <label class="muted"><input type="checkbox" id="onlyFav"> Только избранные (★)</label>
+            <label class="muted"><input type="checkbox" id="onlyWeak"> Только слабые места</label>
+          </div>
+
+          <h3 style="margin: 14px 0 6px;">Выбери режим:</h3>
+          <div class="grid">
+            <button class="primary" onclick="startSession('train')">🏋️ Тренировка</button>
+            <button class="primary" onclick="startSession('exam')">📝 Экзамен (Indigo)</button>
+            <button class="primary" onclick="startSession('blitz')">⚡ Блиц (60 сек)</button>
+            <button class="primary" onclick="startSession('weak')">🎯 Умное повторение</button>
+            <button class="primary" onclick="startSession('cards')">🃏 Карточки</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function startSession(mode, customList = null, duelObj = null) {
+      clearInterval(view.timer);
+      const test = state.tests.find(t => t.id === view.testId) || state.tests[0];
+      let list = [];
+
+      if (customList) {
+        list = customList;
+      } else {
+        const from = Math.max(1, Number(document.getElementById("rangeFrom")?.value || 1));
+        const to = Math.min(test.questions.length, Number(document.getElementById("rangeTo")?.value || test.questions.length));
+        const onlyFav = Boolean(document.getElementById("onlyFav")?.checked);
+                const onlyWeak = Boolean(document.getElementById("onlyWeak")?.checked);
+
+        for (let i = from - 1; i < to; i++) {
+          const q = test.questions[i];
+          const st = state.stats[`${test.id}:${i}`] || { right: 0, wrong: 0 };
+          if (onlyFav && !q.fav) continue;
+          if (onlyWeak && st.wrong === 0 && st.right >= 1) continue;
+          list.push({ qIndex: i, ...q });
+        }
+        if (mode === "weak") {
+          const weakOnly = list.filter(x => {
+            const st = state.stats[`${test.id}:${x.qIndex}`] || { right: 0, wrong: 0 };
+            return st.wrong >= st.right;
+          });
+          if (weakOnly.length) list = [...weakOnly, ...weakOnly];
+        }
+        if (!list.length) {
+          list = test.questions.map((q, i) => ({ qIndex: i, ...q }));
+        }
+      }
+
+      view.mode = mode;
+      view.duel = duelObj;
+      view.sessionList = list;
+      view.idx = 0;
+      view.score = 0;
+      view.answers = {};
+      view.unsure = {};
+      view.secLeft = mode === "blitz" ? 60 : Math.max(120, list.length * 45);
+      view.page = "runner";
+
+      if (mode === "exam" || mode === "blitz") {
+        view.timer = setInterval(() => {
+          view.secLeft--;
+          const el = document.getElementById("timerBadge");
+          if (el) el.textContent = `⏱ ${view.secLeft} сек`;
+          if (view.secLeft <= 0) {
+            clearInterval(view.timer);
+            finishSession();
+          }
+        }, 1000);
+      }
+      render();
+    }
+
+    function renderRunner(app) {
+      const item = view.sessionList[view.idx];
+      if (!item) return finishSession();
+      const test = state.tests.find(t => t.id === view.testId) || state.tests[0];
+      const statKey = `${test.id}:${item.qIndex}`;
+
+      let bodyHtml = "";
+      if (view.mode === "cards") {
+        const ansText = item.type === "text"
+          ? (item.answers || []).join(" / ")
+          : (item.correct || []).map(c => item.options[c]).join(", ");
+        bodyHtml = `
+          <div class="flashcard" onclick="this.classList.toggle('flipped'); const back=this.querySelector('.back'); back.style.display = back.style.display==='none'?'block':'none';">
+            <div class="muted">Нажми, чтобы перевернуть карточку</div>
+            <div style="font-size: 18px; font-weight: 700; margin: 12px 0;">${item.q}</div>
+            <div class="back" style="display:none; color:#22c55e; font-weight:800; margin-top:10px;">Ответ: ${ansText}</div>
+          </div>
+        `;
+      } else if (item.type === "text") {
+        const val = view.answers[view.idx] || "";
+        bodyHtml = `
+          <input id="openAnswerInput" type="text" value="${val}" placeholder="Введите ответ..." style="width:100%; margin-bottom:10px;" />
+          <button class="primary" onclick="submitOpenAnswer()">Проверить ответ</button>
+          <div id="feedbackBox" style="margin-top:10px;"></div>
+        `;
+      } else {
+        const chosen = view.answers[view.idx] || [];
+        bodyHtml = `
+          <div>
+            ${item.options.map((opt, idx) => {
+              let cls = "option-btn";
+              if (chosen.includes(idx)) cls += " selected";
+              if (view.mode !== "exam" && view.answers[view.idx] !== undefined) {
+                if ((item.correct || []).includes(idx)) cls += " correct";
+                else if (chosen.includes(idx)) cls += " wrong";
+              }
+              return `<button class="${cls}" onclick="pickOption(${idx})">${opt}</button>`;
+            }).join("")}
+          </div>
+          ${item.type === "multi" && view.answers[view.idx] === undefined ? `<button class="success" onclick="confirmMulti()">Подтвердить выбор</button>` : ""}
+        `;
+      }
+
+      const navCells = view.mode === "exam" ? `
+        <div class="nav-grid">
+          ${view.sessionList.map((_, i) => {
+            let c = "nav-cell";
+            if (view.unsure[i]) c += " unsure";
+            else if (view.answers[i] !== undefined) c += " done";
+            return `<button class="${c}" onclick="view.idx=${i};render();">${i + 1}</button>`;
+          }).join("")}
+        </div>
+      ` : "";
+
+      app.innerHTML = `
+        <div class="card">
+          <div class="row" style="justify-content: space-between;">
+            <span class="pill">Вопрос ${view.idx + 1} / ${view.sessionList.length}</span>
+            <div class="row">
+              ${(view.mode === "exam" || view.mode === "blitz") ? `<span class="pill" id="timerBadge">⏱ ${view.secLeft} сек</span>` : ""}
+              <button class="ghost" onclick="toggleFav(${item.qIndex})">${item.fav ? "★ В избранном" : "☆ В избранное"}</button>
+              ${view.mode === "exam" ? `<button class="ghost" onclick="toggleUnsure(${view.idx})">${view.unsure[view.idx] ? "⚠️ Сомневаюсь" : "☆ Сомневаюсь"}</button>` : ""}
+            </div>
+          </div>
+
+          ${item.image ? `<img src="${item.image}" alt="" style="max-width:100%; border-radius:12px; max-height:240px; object-fit:contain;" />` : ""}
+          <h3 style="margin: 6px 0;">${item.q}</h3>
+          ${bodyHtml}
+          ${navCells}
+
+          <div class="row" style="justify-content: space-between; margin-top: 10px;">
+            <button class="ghost" onclick="goHome()">Выйти</button>
+            <div class="row">
+              ${view.idx > 0 ? `<button class="ghost" onclick="view.idx--;render();">← Назад</button>` : ""}
+              ${view.idx < view.sessionList.length - 1
+                ? `<button class="primary" onclick="view.idx++;render();">Далее →</button>`
+                : `<button class="success" onclick="finishSession()">Завершить</button>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function recordStat(qIdx, isRight) {
+      const test = state.tests.find(t => t.id === view.testId) || state.tests[0];
+      const key = `${test.id}:${qIdx}`;
+      const cur = state.stats[key] || { right: 0, wrong: 0 };
+      if (isRight) {
+        cur.right++;
+        view.score++;
+        view.streak++;
+        vibrate(30);
+      } else {
+        cur.wrong++;
+        view.streak = 0;
+        vibrate([40, 40, 40]);
+      }
+      state.stats[key] = cur;
+      saveState();
+      document.getElementById("streakInfo").textContent = `Серия: ${view.streak} в ряд`;
+    }
+
+    function pickOption(idx) {
+      const item = view.sessionList[view.idx];
+      if (item.type === "multi" && view.answers[view.idx] === undefined) {
+        const cur = view.tempMulti || [];
+        if (cur.includes(idx)) view.tempMulti = cur.filter(x => x !== idx);
+        else view.tempMulti = [...cur, idx];
+        view.answers[view.idx] = view.tempMulti;
+        render();
+        return;
+      }
+      if (view.mode !== "exam" && view.answers[view.idx] !== undefined && item.type === "single") return;
+      view.answers[view.idx] = [idx];
+      if (view.mode !== "exam") {
+        const ok = (item.correct || []).includes(idx);
+        recordStat(item.qIndex, ok);
+        if (view.mode === "blitz") {
+          setTimeout(() => {
+            if (view.idx < view.sessionList.length - 1) { view.idx++; render(); }
+            else finishSession();
+          }, 220);
+          return;
+        }
+      }
+      render();
+    }
+
+    function confirmMulti() {
+      const item = view.sessionList[view.idx];
+      const chosen = view.answers[view.idx] || [];
+      view.tempMulti = null;
+      if (view.mode !== "exam") {
+        const corr = [...(item.correct || [])].sort().join(",");
+        const pick = [...chosen].sort().join(",");
+        recordStat(item.qIndex, corr === pick && corr.length > 0);
+      }
+      render();
+    }
+
+    function submitOpenAnswer() {
+      const item = view.sessionList[view.idx];
+      const input = document.getElementById("openAnswerInput")?.value.trim() || "";
+      view.answers[view.idx] = input;
+      const accepted = (item.answers || []).map(a => a.toLowerCase());
+      const ok = accepted.includes(input.toLowerCase());
+      if (view.mode !== "exam") recordStat(item.qIndex, ok);
+      const fb = document.getElementById("feedbackBox");
+      if (fb) {
+        fb.innerHTML = ok
+          ? `<span style="color:#22c55e; font-weight:700;">Верно!</span>`
+          : `<span style="color:#ef4444; font-weight:700;">Неверно. Правильно: ${(item.answers || []).join(" / ")}</span>`;
+      }
+    }
+
+    function toggleFav(qIdx) {
+      const test = state.tests.find(t => t.id === view.testId) || state.tests[0];
+      test.questions[qIdx].fav = !test.questions[qIdx].fav;
+      saveState();
+      render();
+    }
+
+    function toggleUnsure(idx) {
+      view.unsure[idx] = !view.unsure[idx];
+      render();
+    }
+
+    function finishSession() {
+      clearInterval(view.timer);
+      if (view.mode === "exam") {
+        let calc = 0;
+        view.sessionList.forEach((item, i) => {
+          const ans = view.answers[i];
+          if (item.type === "text") {
+            const ok = (item.answers || []).map(a => a.toLowerCase()).includes(String(ans || "").toLowerCase());
+            if (ok) calc++;
+          } else {
+            const corr = [...(item.correct || [])].sort().join(",");
+            const pick = [...(ans || [])].sort().join(",");
+            if (corr && corr === pick) calc++;
+          }
+        });
+        view.score = calc;
+      }
+      view.page = "result";
+      render();
+    }
+
+    function renderResult(app) {
+      const total = view.sessionList.length || 1;
+      const pct = Math.round((view.score / total) * 100);
+      const duelCompare = view.duel ? `
+        <div class="card" style="background: rgba(99,102,241,0.12); margin: 12px 0;">
+          <strong>⚔️ Итог дуэли против «${view.duel.fromName}»</strong>
+          <div>Соперник: ${view.duel.fromScore} / ${view.duel.fromTotal} • Ты: ${view.score} / ${total}</div>
+          <button class="primary" onclick="copyDuelReply()">Скопировать ответный результат</button>
+        </div>
+      ` : "";
+
+      app.innerHTML = `
+        <div class="card">
+          <h2 style="margin: 0;">Результат: ${view.score} из ${total} (${pct}%)</h2>
+          <div class="muted">Режим: ${view.mode}</div>
+          ${duelCompare}
+          <div class="row" style="margin-top: 12px;">
+            <button class="primary" onclick="openDuelModal()">⚔️ Бросить вызов (Дуэль по ссылке)</button>
+            <button class="success" onclick="startSession(view.mode)">Повторить</button>
+            <button class="ghost" onclick="goHome()">В каталог</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildKityaraPayloadUrl(hashPart) {
+      const base = location.href.split("#")[0];
+      return `${base}${hashPart}`;
+    }
+
+    function openDuelModal() {
+      const total = view.sessionList.length || 1;
+      openModal(`
+        <h3>⚔️ Дуэль по ссылке (бессрочная)</h3>
+        <div class="muted">Ссылка хранит вызов прямо в адресе и не сгорает со временем.</div>
+        <label style="display:block; margin-top:10px;">Твоё имя:
+          <input id="duelName" type="text" value="${localStorage.getItem("kit_my_name") || "Игрок"}" style="width:100%; margin-top:4px;" />
+        </label>
+        <button class="primary" style="margin-top:12px;" onclick="generateDuelLink(${total})">Создать ссылку дуэли</button>
+        <div id="duelOutput" style="margin-top:12px;"></div>
+      `);
+    }
+
+    function generateDuelLink(total) {
+      const name = document.getElementById("duelName").value.trim() || "Игрок";
+      localStorage.setItem("kit_my_name", name);
+      const payload = {
+        testId: view.testId,
+        mode: view.mode || "blitz",
+        fromName: name,
+        fromScore: view.score,
+        fromTotal: total,
+        items: view.sessionList.map(x => x.qIndex)
+      };
+      const url = buildKityaraPayloadUrl("#duel=" + encodePayload(payload));
+      const htmlLink = `<a href="${url}">КИТЯРА</a>`;
+      const msgText = `КИТЯРА — вызов в КИТ ИНДИГО от ${name} (${view.score}/${total}): ${url}`;
+
+      document.getElementById("duelOutput").innerHTML = `
+        <div class="muted">Ссылка:</div>
+        <input type="text" readonly value="${url}" style="width:100%; margin:4px 0 10px;" />
+        <div class="row">
+          <button onclick="copyText('${escapeQuotes(msgText)}')">Копировать текст с «КИТЯРА»</button>
+          <button onclick="copyText('${escapeQuotes(htmlLink)}')">Копировать HTML &lt;a&gt;КИТЯРА&lt;/a&gt;</button>
+        </div>
+      `;
+    }
+
+    function renderDuelIntro(app) {
+      const d = view.duel;
+      app.innerHTML = `
+        <div class="card">
+          <h2>⚔️ Вызов в КИТ ИНДИГО</h2>
+          <div><strong>${d.fromName}</strong> набрал <strong>${d.fromScore} / ${d.fromTotal}</strong>. Сможешь побить?</div>
+          <div class="row" style="margin-top:12px;">
+            <button class="primary" onclick="acceptDuel()">Принять вызов</button>
+            <button class="ghost" onclick="goHome()">В каталог</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function acceptDuel() {
+      const d = view.duel;
+      const test = state.tests.find(t => t.id === d.testId) || state.tests[0];
+      view.testId = test.id;
+      const list = (d.items || []).map(i => test.questions[i]).filter(Boolean).map((q, idx) => ({ qIndex: d.items[idx], ...q }));
+      startSession(d.mode || "blitz", list, d);
+    }
+
+    function copyDuelReply() {
+      const d = view.duel;
+      const txt = `КИТЯРА — ответ на дуэль в КИТ ИНДИГО: ${view.score}/${view.sessionList.length} (у ${d.fromName} было ${d.fromScore}/${d.fromTotal})`;
+      copyText(txt);
+    }
+
+    function openKityaraHub() {
+      const appUrl = buildKityaraPayloadUrl("");
+      const htmlTag = `<a href="${appUrl}">КИТЯРА</a>`;
+      openModal(`
+        <div class="row" style="justify-content:space-between;">
+          <h3 style="margin:0;">КИТЯРА</h3>
+          <button class="ghost" onclick="closeModal()">✕</button>
+        </div>
+        <p class="muted">Быстрый переход и отправка слова <strong>КИТЯРА</strong>.</p>
+        <div class="row" style="margin-bottom:14px;">
+          <button class="primary" onclick="closeModal(); openSubmitModal();">📩 Предложить тест</button>
+          <button class="ghost" onclick="closeModal(); openAuthorAuth();">🔐 Панель автора</button>
+        </div>
+        <div class="muted">Готовый HTML-код ссылки со словом КИТЯРА:</div>
+        <input type="text" readonly value="${htmlTag}" style="width:100%; margin:6px 0 8px;" />
+        <button onclick="copyText('${escapeQuotes(htmlTag)}')">Скопировать &lt;a href="..."&gt;КИТЯРА&lt;/a&gt;</button>
+      `);
+    }
+
+    function openSubmitModal() {
+      openModal(`
+        <div class="row" style="justify-content:space-between;">
+          <h3 style="margin:0;">📩 Предложить тест автору</h3>
+          <button class="ghost" onclick="closeModal()">✕</button>
+        </div>
+        <label style="display:block; margin-top:10px;">Имя / группа:
+          <input id="subAuthor" type="text" placeholder="Например: Мухаммад, 2 курс" style="width:100%; margin-top:4px;" />
+        </label>
+        <label style="display:block; margin-top:10px;">Название теста / предмета:
+          <input id="subTitle" type="text" placeholder="Например: Зачёт по истории" style="width:100%; margin-top:4px;" />
+        </label>
+        <label style="display:block; margin-top:10px;">Комментарий для автора:
+          <input id="subComment" type="text" placeholder="Например: Добавь пожалуйста к пятнице" style="width:100%; margin-top:4px;" />
+        </label>
+        <label style="display:block; margin-top:10px;">Файл теста:
+          <input id="subFile" type="file" accept=".txt,.docx,.pdf" style="width:100%; margin-top:4px;" onchange="handleFileToTextarea(this, 'subText')" />
+        </label>
+        <div class="file-hint">Поддерживаемые форматы: <strong>.txt, .docx (Word), .pdf</strong></div>
+        <label style="display:block; margin-top:10px;">Текст вопросов (разметка Indigo * / # / [...]):
+          <textarea id="subText" rows="6" placeholder="1. Вопрос?&#10;* Правильный ответ&#10;- Другой вариант" style="width:100%; margin-top:4px;"></textarea>
+        </label>
+        <button class="primary" style="margin-top:12px;" onclick="createSubmission()">Сформировать заявку</button>
+        <div id="subResult" style="margin-top:12px;"></div>
+      `);
+    }
+
+    async function handleFileToTextarea(inputEl, targetId) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      try {
+        const text = await extractTextFromFile(file);
+        document.getElementById(targetId).value = text;
+        alert(`Загружен файл: ${file.name}`);
+      } catch (err) {
+        alert("Ошибка чтения файла: " + err.message);
+      }
+    }
+
+    function createSubmission() {
+      const author = document.getElementById("subAuthor").value.trim() || "Студент";
+      const title = document.getElementById("subTitle").value.trim() || "Новый тест";
+      const comment = document.getElementById("subComment").value.trim();
+      const raw = document.getElementById("subText").value;
+      const questions = parseIndigoOrSmartText(raw);
+
+      if (!questions.length) {
+        alert("Не удалось распознать вопросы. Проверь текст или формат файла.");
+        return;
+      }
+
+      const sub = {
+        id: "sub-" + Date.now(),
+        author,
+        title,
+        comment,
+        questions,
+        createdAt: Date.now()
+      };
+      state.submissions.unshift(sub);
+      saveState();
+
+      const link = buildKityaraPayloadUrl("#sub=" + encodePayload(sub));
+      const msg = `КИТЯРА — заявка на тест «${title}» от ${author}${comment ? ` (${comment})` : ""}: ${link}`;
+      const htmlLink = `<a href="${link}">КИТЯРА</a>`;
+
+      document.getElementById("subResult").innerHTML = `
+        <div class="card" style="background:var(--surface-2);">
+          <div><strong>Распознано вопросов: ${questions.length}</strong>. Заявка сохранена.</div>
+          <input type="text" readonly value="${link}" style="width:100%; margin-top:6px;" />
+          <div class="row" style="margin-top:8px;">
+            <button class="primary" onclick="copyText('${escapeQuotes(msg)}')">Скопировать сообщение с «КИТЯРА»</button>
+            <button onclick="copyText('${escapeQuotes(htmlLink)}')">Скопировать HTML &lt;a&gt;КИТЯРА&lt;/a&gt;</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function openAuthorAuth() {
+      openModal(`
+        <h3>🔐 Вход в Панель автора</h3>
+        <input id="pinInput" type="password" placeholder="PIN-код (по умолчанию 1234)" style="width:100%; margin:8px 0;" />
+        <button class="primary" onclick="checkAuthorPin()">Войти</button>
+      `);
+    }
+
+    function checkAuthorPin() {
+      const p = document.getElementById("pinInput").value;
+      if (p === state.pin) {
+        openAuthorModal("tests");
+      } else {
+        alert("Неверный PIN-код");
+      }
+    }
+
+    function openAuthorModal(tab = "tests") {
+      const allTests = visibleTests(true);
+      const subHtml = state.submissions.length ? state.submissions.map((s, idx) => `
+        <div class="card" style="margin-bottom:10px;">
+          <div style="font-weight:700;">${s.title} <span class="muted">(${s.questions.length} вопр.)</span></div>
+          <div class="muted">От: ${s.author}${s.comment ? ` • «${s.comment}»` : ""}</div>
+          <div class="row">
+            <button class="success" onclick="approveSubmission(${idx}, null)">✅ Принять навсегда</button>
+            <select id="dur_${idx}">
+              <option value="24">На 24 часа</option>
+              <option value="72">На 3 дня</option>
+              <option value="168">На 7 дней</option>
+            </select>
+            <button class="primary" onclick="approveSubmission(${idx}, Number(document.getElementById('dur_${idx}').value))">⏳ На время</button>
+            <button class="danger" onclick="deleteSubmission(${idx})">Удалить</button>
+          </div>
+        </div>
+      `).join("") : `<div class="muted">Входящих заявок пока нет.</div>`;
+
+            const testsHtml = allTests.map((t, i) => `
+        <div class="card" style="margin-bottom:10px;">
+          <div class="row" style="justify-content:space-between;">
+            <strong>${t.title}</strong>
+            <span class="muted">${t.questions.length} вопр. ${isExpired(t) ? "• Истёк срок" : ""}</span>
+          </div>
+          <div class="row">
+            <button onclick="togglePinTest('${t.id}')">${t.pinned ? "Открепить" : "🔥 Закрепить (Скоро зачёт)"}</button>
+            <button class="danger" onclick="deleteTest('${t.id}')">Удалить</button>
+          </div>
+        </div>
+      `).join("");
+
+      openModal(`
+        <div class="row" style="justify-content:space-between;">
+          <h3 style="margin:0;">Панель автора — КИТ ИНДИГО</h3>
+          <button class="ghost" onclick="closeModal();render();">✕</button>
+        </div>
+        <div class="row" style="margin:10px 0;">
+          <button class="${tab === "tests" ? "primary" : "ghost"}" onclick="openAuthorModal('tests')">Тесты (${allTests.length})</button>
+          <button class="${tab === "add" ? "primary" : "ghost"}" onclick="openAuthorModal('add')">+ Добавить тест</button>
+          <button class="${tab === "submissions" ? "primary" : "ghost"}" onclick="openAuthorModal('submissions')">📥 Заявки (${state.submissions.length})</button>
+        </div>
+        ${tab === "tests" ? testsHtml : ""}
+        ${tab === "add" ? `
+          <label style="display:block;">Название теста:
+            <input id="newTestTitle" type="text" placeholder="Название предмета" style="width:100%; margin-top:4px;" />
+          </label>
+          <label style="display:block; margin-top:10px;">Файл теста:
+            <input id="authorFile" type="file" accept=".txt,.docx,.pdf" style="width:100%; margin-top:4px;" onchange="handleFileToTextarea(this, 'newTestText')" />
+          </label>
+          <div class="file-hint">Поддерживаемые форматы: <strong>.txt, .docx (Word), .pdf</strong></div>
+          <label style="display:block; margin-top:10px;">Вопросы:
+            <textarea id="newTestText" rows="6" style="width:100%; margin-top:4px;"></textarea>
+          </label>
+          <button class="primary" style="margin-top:10px;" onclick="addTestFromAuthor()">Сохранить тест</button>
+        ` : ""}
+        ${tab === "submissions" ? subHtml : ""}
+      `);
+    }
+
+    function addTestFromAuthor() {
+      const title = document.getElementById("newTestTitle").value.trim() || "Новый тест";
+      const questions = parseIndigoOrSmartText(document.getElementById("newTestText").value);
+      if (!questions.length) return alert("Вопросы не найдены");
+      state.tests.unshift({
+        id: "t-" + Date.now(),
+        title,
+        pinned: false,
+        pinLabel: "🔥 Скоро зачёт",
+        expiresAt: null,
+        questions
+      });
+      saveState();
+      openAuthorModal("tests");
+    }
+
+    function approveSubmission(idx, hours) {
+      const sub = state.submissions[idx];
+      if (!sub) return;
+      state.tests.unshift({
+        id: "t-" + Date.now(),
+        title: sub.title,
+        pinned: false,
+        pinLabel: "🔥 Скоро зачёт",
+        expiresAt: hours ? Date.now() + hours * 3600 * 1000 : null,
+        questions: sub.questions
+      });
+      state.submissions.splice(idx, 1);
+      saveState();
+      openAuthorModal("submissions");
+    }
+
+    function deleteSubmission(idx) {
+      state.submissions.splice(idx, 1);
+      saveState();
+      openAuthorModal("submissions");
+    }
+
+    function togglePinTest(id) {
+      const t = state.tests.find(x => x.id === id);
+      if (!t) return;
+      t.pinned = !t.pinned;
+      saveState();
+      openAuthorModal("tests");
+    }
+
+    function deleteTest(id) {
+      state.tests = state.tests.filter(x => x.id !== id);
+      saveState();
+      openAuthorModal("tests");
+    }
+
+    function escapeQuotes(str) {
+      return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    function copyText(txt) {
+      navigator.clipboard?.writeText(txt);
+      alert("Скопировано в буфер обмена");
+    }
+
+    checkHashLinks();
+    render();
+  </script>
+</body>
+</html>
